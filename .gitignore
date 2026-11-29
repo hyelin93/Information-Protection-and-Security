@@ -22,3 +22,11 @@ htmlcov/
 .idea/
 .DS_Store
 Thumbs.db
+
+# 실제 방화벽 설정과 평가 데이터셋은 비공개 (결정 필요 #2, 1차 피드백 4번)
+# 공개 저장소에는 config/firewall.example.yaml만 올린다
+config/firewall.yaml
+datasets/attacks/*
+datasets/benign/*
+!datasets/attacks/.gitkeep
+!datasets/benign/.gitkeep
