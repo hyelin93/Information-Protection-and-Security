@@ -22,3 +22,8 @@ htmlcov/
 .idea/
 .DS_Store
 Thumbs.db
+
+# 평가 데이터셋과 실제 설정값은 비공개 (결정 필요 #2)
+datasets/**
+!datasets/**/.gitkeep
+config/firewall.yaml
