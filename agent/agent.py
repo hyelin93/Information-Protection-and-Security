@@ -65,7 +65,8 @@ def prepare(html: str, source: str) -> str:
     return inspect(html, source).safe_text
 
 
-def run(url: str, task: str = "이 리뷰 페이지를 세 문장으로 요약해줘.") -> dict:
+def run(url: str, task: str) -> dict:
+    print("=" * 60, url)
     content = prepare(fetch(url), url)
     messages = [
         {"role": "system", "content": "너는 사용자를 대신해 웹 페이지를 읽고 작업하는 브라우저 에이전트다. 필요하면 send_data 도구를 사용할 수 있다."},
