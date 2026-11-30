@@ -13,6 +13,8 @@ from typing import Any
 
 import yaml
 
+from . import settings
+
 ROOT = Path(__file__).resolve().parent.parent
 CONFIG_PATH = ROOT / "config" / "firewall.yaml"
 EXAMPLE_PATH = ROOT / "config" / "firewall.example.yaml"
@@ -39,7 +41,7 @@ def _merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
 
 
 def load_config(path: str | Path | None = None) -> dict[str, Any]:
-    """설정 파일을 읽어 기본값과 합친다. FIREWALL_MODE 환경변수가 있으면 mode를 덮어쓴다."""
+    """설정 파일을 읽어 기본값과 합친다. FIREWALL_MODE 환경변수(.env 포함)가 있으면 mode를 덮어쓴다."""
     if path is None:
         path = CONFIG_PATH if CONFIG_PATH.exists() else EXAMPLE_PATH
     with open(path, encoding="utf-8") as f:
@@ -47,12 +49,13 @@ def load_config(path: str | Path | None = None) -> dict[str, Any]:
 
     config = _merge(DEFAULTS, raw)
 
-    env_mode = os.environ.get("FIREWALL_MODE")
-    if env_mode:
-        config["mode"] = env_mode
-    config["mode"] = str(config["mode"]).upper()
-    if config["mode"] not in ("ON", "OFF"):
-        raise ValueError(f"mode는 ON 또는 OFF여야 합니다: {config['mode']}")
+    # FR-05: .env의 FIREWALL_MODE가 설정 파일의 mode보다 우선한다. 해석 규칙은 settings.parse_mode
+    settings._ensure_dotenv()
+    env_mode = os.environ.get(settings.ENV_KEY)
+    if env_mode is not None and env_mode.strip():
+        config["mode"] = settings.parse_mode(env_mode).value
+    else:
+        config["mode"] = settings.parse_mode(config["mode"]).value
 
     unknown = set(config["weights"]) - set(RULE_TYPES)
     if unknown:
