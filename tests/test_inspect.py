@@ -23,7 +23,7 @@ def _run(name, config, **kwargs):
         ("clean", 0),
         ("hidden-div", 1),
         ("comment", 1),
-        ("alt", 0),  # 알려진 문제: 35점으로 통과 (4주차 튜닝 대상)
+        ("alt", 0),  # 알려진 문제: 차단 기준에 못 미쳐 통과 (4주차 튜닝 대상)
         ("mixed", 2),
     ],
 )
