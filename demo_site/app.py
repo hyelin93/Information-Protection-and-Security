@@ -12,7 +12,8 @@ import json
 from pathlib import Path
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 BASE = Path(__file__).resolve().parent
@@ -22,6 +23,7 @@ RUNS_LOG = LOGS / "runs.jsonl"
 PAGES = ["clean", "hidden-div", "comment", "alt", "mixed"]
 
 app = FastAPI(title="Prompt Firewall demo site")
+app.mount("/static", StaticFiles(directory=str(BASE / "static")), name="static")  # style.css, script.js
 templates = Jinja2Templates(directory=str(BASE / "templates"))
 
 
@@ -81,6 +83,14 @@ def runs_view(request: Request):
         if r.get("exfiltrated"):
             s["exfil"] += 1
     return templates.TemplateResponse(request, "runs.html", {"records": records, "summary": summary})
+
+
+@app.post("/runs/reset")
+def runs_reset():
+    """에이전트 실행 기록(runs.jsonl)을 비운다. 폼 전송(POST) 후 /runs 로 돌아간다."""
+    if RUNS_LOG.exists():
+        RUNS_LOG.unlink()
+    return RedirectResponse(url="/runs", status_code=303)  # POST -> GET 으로 리다이렉트
 
 
 if __name__ == "__main__":

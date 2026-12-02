@@ -1,0 +1,68 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Noto Sans KR", "Apple SD Gothic Neo", sans-serif; background: #f5f5f5; color: #373a3c; }
+a { color: #0275d8; text-decoration: none; }
+
+.top-nav {
+  position: sticky; top: 0; z-index: 10;
+  display: flex; align-items: center; gap: 24px;
+  height: 56px; padding: 0 24px; background: #00a495;
+}
+.top-nav a { color: #fff; }
+.logo { font-weight: 700; font-size: 20px; }
+.search { margin-left: auto; display: flex; }
+.search input { width: 240px; padding: 6px 10px; border: none; border-radius: 4px 0 0 4px; }
+.search button { border: none; padding: 6px 12px; border-radius: 0 4px 4px 0; cursor: pointer; }
+
+.layout {
+  display: flex; align-items: flex-start; gap: 20px;
+  max-width: 1300px; margin: 20px auto; padding: 0 16px;
+}
+.toc-side { flex: 0 0 210px; position: sticky; top: 72px; }
+.article { flex: 1; min-width: 0; background: #fff; border: 1px solid #ccc; border-radius: 6px; padding: 24px 28px; }
+.sidebar { flex: 0 0 240px; align-self: flex-start; background: #fff; border: 1px solid #ccc; border-radius: 6px; padding: 16px; }
+
+.title-row { display: flex; justify-content: space-between; align-items: center; }
+.title-row h1 { margin: 0; font-size: 32px; }
+.actions a { border: 1px solid #ccc; padding: 4px 10px; margin-left: -1px; color: #373a3c; font-size: 14px; }
+.modified { text-align: right; color: #777; font-size: 13px; }
+.category { border: 1px solid #ccc; padding: 6px 10px; font-size: 14px; margin: 12px 0; }
+
+/* 왼쪽 목차 (화면 좌측 고정) */
+.toc { border: 1px solid #ccc; background: #fff; padding: 12px 16px; font-size: 13px; }
+.toc ol { list-style: none; padding-left: 0; margin: 0; }
+.toc li { margin: 3px 0; }
+.toc li.sub { padding-left: 16px; }
+.toc-title { font-size: 16px; font-weight: 700; margin: 0 0 8px; }
+
+.wiki-heading { border-bottom: 1px solid #ccc; padding-bottom: 4px; cursor: pointer; }
+.wiki-heading .num { margin-right: 6px; }
+.wiki-content.hidden { display: none; }
+
+/* 오른쪽 정보 상자(인포박스) */
+.infobox { float: right; width: 300px; margin: 4px 0 16px 20px; background: #2b2b2b; color: #e8dcc0; border: 1px solid #111; font-size: 13px; }
+.infobox .ib-head { text-align: center; padding: 12px 10px; border-bottom: 1px solid #555; }
+.infobox .ib-title { font-weight: 700; color: #cbb26a; font-size: 16px; }
+.infobox .ib-sub { color: #b9a66a; font-size: 12px; margin-top: 2px; }
+.infobox table { width: 100%; border-collapse: collapse; }
+.infobox th { background: #222; color: #cbb26a; width: 34%; text-align: center; padding: 8px 6px; border-top: 1px solid #444; vertical-align: middle; }
+.infobox td { background: #333; padding: 8px 10px; border-top: 1px solid #444; }
+.infobox a { color: #8ab4f8; }
+
+/* 하단 내비게이션 박스 */
+.navbox { margin: 18px 0; border: 1px solid #ccc; font-size: 13px; clear: both; }
+.navbox .nb-head { text-align: center; font-weight: 700; padding: 10px; }
+.navbox.red .nb-head { background: #e60012; color: #fff; }
+.navbox.dark .nb-head { background: #2b2b2b; color: #cbb26a; }
+.nb-row { text-align: center; padding: 8px; border-top: 1px solid #ddd; color: #c0392b; font-weight: 700; }
+.navbox.dark .nb-row { color: #cbb26a; }
+.nb-sub { text-align: center; padding: 8px; font-size: 12px; color: #555; border-top: 1px solid #ddd; }
+
+.fn { position: relative; color: #0275d8; cursor: pointer; }
+.fn:hover::after {
+  content: attr(data-note);
+  position: absolute; left: 0; top: 1.6em; width: 240px; padding: 8px;
+  background: #fff; border: 1px solid #ccc; color: #373a3c; font-size: 13px; z-index: 5;
+}
+
+.footnotes { border-top: 1px solid #ccc; margin-top: 32px; font-size: 14px; clear: both; }
+.footer { text-align: center; color: #777; font-size: 13px; padding: 24px; }
