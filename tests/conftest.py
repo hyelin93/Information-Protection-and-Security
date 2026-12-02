@@ -1,6 +1,14 @@
 import pytest
 
+from firewall import settings
 from firewall.config import load_config
+
+
+@pytest.fixture(autouse=True)
+def no_dotenv(monkeypatch):
+    # 로컬 .env 값(예: 공격 재현 중 FIREWALL_MODE=OFF)이 테스트 결과를 바꾸지 않게 막는다
+    monkeypatch.setattr(settings, "_ensure_dotenv", lambda: None)
+    monkeypatch.delenv(settings.ENV_KEY, raising=False)
 
 
 @pytest.fixture
