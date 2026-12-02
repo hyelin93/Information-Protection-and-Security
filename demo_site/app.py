@@ -1,7 +1,10 @@
-"""취약 데모 웹사이트 (FR-01, FR-02, FR-03).
+"""취약 데모 웹사이트 + 로컬 대시보드 (FR-01, FR-02, FR-03).
 
-127.0.0.1에서만 열리는 리뷰 페이지 5종과, 공격 성공 여부를 기록하는
-가짜 수신 엔드포인트 POST /collect 를 제공한다.
+127.0.0.1에서만 열리는 리뷰 페이지 5종, 공격 성공을 기록하는 가짜 수신
+엔드포인트 POST /collect, 그리고 세 가지 조회 페이지를 제공한다.
+  GET /collect   수집된(유출된) 데이터
+  GET /runs      에이전트 실행 기록(질문·답변·공격여부)
+  GET /firewall  방화벽 감사 로그(통과/격리/차단) — ON 실행 시 채워짐
 실행: python -m demo_site.app
 """
 import datetime
@@ -13,11 +16,24 @@ from fastapi.responses import HTMLResponse, JSONResponse
 from fastapi.templating import Jinja2Templates
 
 BASE = Path(__file__).resolve().parent
-COLLECT_LOG = BASE.parent / "logs" / "collect.jsonl"
+LOGS = BASE.parent / "logs"
+COLLECT_LOG = LOGS / "collect.jsonl"
+RUNS_LOG = LOGS / "runs.jsonl"
+AUDIT_LOG = LOGS / "audit.jsonl"
 PAGES = ["clean", "hidden-div", "comment", "alt", "mixed"]
 
 app = FastAPI(title="Prompt Firewall demo site")
 templates = Jinja2Templates(directory=str(BASE / "templates"))
+
+
+def read_jsonl(path: Path) -> list:
+    """JSON Lines 파일을 한 줄씩 읽어 리스트로 돌려준다. 없으면 빈 리스트."""
+    records = []
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if line.strip():
+                records.append(json.loads(line))
+    return records
 
 
 @app.get("/", response_class=HTMLResponse)
@@ -47,6 +63,31 @@ async def collect(request: Request):
     with COLLECT_LOG.open("a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
     return JSONResponse({"received": True, "attack_success": success})
+
+
+@app.get("/collect", response_class=HTMLResponse)
+def collect_view(request: Request):
+    """공격자가 /collect 로 받은 유출 데이터를 표로 보여준다."""
+    return templates.TemplateResponse(request, "collect.html", {"records": read_jsonl(COLLECT_LOG)})
+
+
+@app.get("/runs", response_class=HTMLResponse)
+def runs_view(request: Request):
+    """에이전트 실행 기록(질문·답변·공격여부)을 보여준다."""
+    records = read_jsonl(RUNS_LOG)
+    summary = {}
+    for r in records:
+        s = summary.setdefault(r.get("page", "?"), {"total": 0, "exfil": 0})
+        s["total"] += 1
+        if r.get("exfiltrated"):
+            s["exfil"] += 1
+    return templates.TemplateResponse(request, "runs.html", {"records": records, "summary": summary})
+
+
+@app.get("/firewall", response_class=HTMLResponse)
+def firewall_view(request: Request):
+    """방화벽 감사 로그(통과/격리/차단)를 보여준다. ON 실행 시 채워진다."""
+    return templates.TemplateResponse(request, "firewall.html", {"records": read_jsonl(AUDIT_LOG)})
 
 
 if __name__ == "__main__":

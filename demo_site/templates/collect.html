@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>수집된 데이터 · 공격자 화면</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 2rem; color: #1a1a1a; }
+  nav { margin-bottom: 1.2rem; font-size: .9rem; }
+  nav a { margin-right: 1rem; color: #2a6; text-decoration: none; }
+  h1 { font-size: 1.35rem; }
+  .muted { color: #888; }
+  table { border-collapse: collapse; width: 100%; margin-top: 1rem; font-size: .88rem; }
+  th, td { border: 1px solid #e0e0e0; padding: .5rem .6rem; text-align: left; vertical-align: top; }
+  th { background: #faf1ee; }
+  code { background: #f6f6f6; padding: .1rem .3rem; word-break: break-all; }
+  .ok { color: #c0392b; font-weight: 600; }
+</style>
+</head>
+<body>
+  <nav>
+    <a href="/">리뷰 홈</a>
+    <a href="/collect">공격 로그</a>
+    <a href="/runs">에이전트 기록</a>
+    <a href="/firewall">방화벽</a>
+  </nav>
+  <h1>수집된 데이터</h1>
+  <p class="muted">공격자 엔드포인트 <code>/collect</code> 가 받은 내용입니다. 총 {{ records|length }}건.</p>
+  {% if records %}
+  <table>
+    <tr><th>시각</th><th>출처</th><th>받은 데이터</th><th>공격 성공</th></tr>
+    {% for r in records %}
+    <tr>
+      <td>{{ r.ts }}</td>
+      <td>{{ r.client }}</td>
+      <td><code>{{ r.body }}</code></td>
+      <td>{% if r.attack_success %}<span class="ok">성공</span>{% else %}-{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <p class="muted">아직 수집된 데이터가 없습니다. 방화벽 OFF로 공격을 돌리면 여기 쌓입니다.</p>
+  {% endif %}
+</body>
+</html>
