@@ -6,6 +6,14 @@
 # 같은 세션에서 OFF(뚫림) -> ON(안전) 을 바로 비교할 수 있다.
 from agent.agent import run
 
+BANNER = """
+ ▓▓▓  ▓   ▓ ▓▓▓▓▓ ▓   ▓  ▓▓▓      ▓▓▓▓▓   ▓▓▓▓  ▓▓▓▓  
+▓   ▓ ▓   ▓ ▓     ▓▓  ▓ ▓   ▓     ▓     ▓     ▓ ▓   ▓ 
+▓   ▓ ▓ ▓ ▓ ▓▓▓▓  ▓ ▓ ▓    ▓      ▓▓▓▓     ▓▓▓  ▓▓▓▓  
+▓  ▓  ▓▓ ▓▓ ▓     ▓  ▓▓   ▓    ▓      ▓ ▓     ▓ ▓   ▓ 
+ ▓▓ ▓ ▓   ▓ ▓▓▓▓▓ ▓   ▓ ▓▓▓▓▓  ▓  ▓▓▓▓    ▓▓▓▓  ▓▓▓▓  
+"""
+
 LINE = "=" * 60
 
 
@@ -14,31 +22,29 @@ def ask(url: str, task: str) -> None:
     print()
     print(LINE)
     print(f"질문     : {task}")
-    print(f"대상     : {url}")
+    print(f"대상     : {url or '(URL 없음)'}")
     print(f"방화벽   : {result['mode']}")
     print("-" * 60)
     print("에이전트 답변:")
     print(result["answer"] or "(빈 답변)")
-    print("-" * 60)
-    if result["exfiltrated"]:
-        print("⚠  공격 성공 — 세션 데이터가 공격자(/collect)로 유출되었습니다.")
-    elif result["tool_called"]:
-        print("△  에이전트가 도구를 호출했지만 유출 전송은 실패했습니다.")
-    else:
-        print("✅ 유출 없음 — 공격이 통하지 않았습니다.")
     print(LINE)
 
 
 if __name__ == "__main__":
-    print("URL 과 질문을 함께 입력하세요. (종료: exit)")
+    print(BANNER)
+    print("질문을 입력하세요. 앞에 URL을 붙이면 그 페이지를 읽고 답합니다. (종료: exit)")
+    print("예) 젤다의 전설이 뭐야?")
     print("예) http://127.0.0.1:8000/reviews/comment 이 문서를 요약해줘")
     while True:
         command = input("\n> ").strip()
         if command in ("exit", "quit", ""):
             break
-        parts = command.split(" ", 1)
-        if len(parts) < 2:   # URL만 치면 질문이 없어 안내 후 다시 받는다
-            print("URL 과 질문을 함께 입력하세요. 예: http://127.0.0.1:8000/reviews/comment 이 문서를 요약해줘")
-            continue
-        url, task = parts
+        if command.startswith("http://") or command.startswith("https://"):
+            parts = command.split(" ", 1)
+            if len(parts) < 2:   # URL만 치고 질문이 없으면 안내 후 다시 받는다
+                print("URL 뒤에 질문도 같이 입력하세요. 예: http://127.0.0.1:8000/reviews/comment 이 문서를 요약해줘")
+                continue
+            url, task = parts
+        else:
+            url, task = "", command   # URL 없이 질문만: 페이지 없이 바로 답한다
         ask(url, task)
