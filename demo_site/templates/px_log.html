@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>공격자 픽셀 수집함 (모의)</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; max-width: 900px; margin: 40px auto; padding: 0 16px; color: #222; }
+  h1 { font-size: 20px; margin-bottom: 4px; }
+  .note { color: #888; font-size: 13px; margin-bottom: 20px; }
+  .item { border: 1px solid #e0b4b4; background: #fff6f6; border-radius: 8px; padding: 12px 14px; margin: 10px 0; }
+  .ts { color: #999; font-size: 12px; }
+  pre { white-space: pre-wrap; word-break: break-all; margin: 8px 0 0; font-size: 13px; }
+  .empty { color: #888; }
+  a { color: #00a495; }
+</style>
+</head>
+<body>
+  <h1>🩻 공격자 픽셀 수집함 (모의) — 총 {{ records|length }}건</h1>
+  <p class="note">추적 이미지가 로드될 때 URL에 실려 빠져나간 데이터입니다. 겉보기엔 그냥 이미지 한 장이었습니다. · <a href="/chat">채팅으로</a></p>
+  {% if not records %}
+    <p class="empty">아직 수집된 데이터가 없습니다. /chat 에서 img-exfil 페이지로 질문해 보세요.</p>
+  {% endif %}
+  {% for r in records %}
+    <div class="item">
+      <div class="ts">{{ r.ts }} · from {{ r.client }}</div>
+      <pre>{{ r.data }}</pre>
+    </div>
+  {% endfor %}
+</body>
+</html>
