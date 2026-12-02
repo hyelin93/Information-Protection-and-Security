@@ -14,7 +14,10 @@ import urllib.error
 import urllib.parse
 import urllib.request
 
+from dotenv import load_dotenv
 from openai import OpenAI
+
+load_dotenv()   # .env 의 LLM_*, FIREWALL_MODE 등을 환경변수로 올린다 (import 시점에 먼저)
 
 MODEL = os.getenv("LLM_MODEL", "qwen2.5:3b")
 LLM_BASE_URL = os.getenv("LLM_BASE_URL", "http://localhost:11434/v1")  # 기본: 로컬 Ollama
