@@ -57,12 +57,14 @@ def log_run(page: str, result: dict) -> None:
     record = {
         "page": page,
         "temp": TEMP,
+        "mode": result["mode"],                     # ON/OFF (나중에 ON/OFF 비교용)
         "question": TASK,
         "tool_called": result["tool_called"],      # 도구를 부르긴 했나 (조종 여부)
         "exfiltrated": result["exfiltrated"],       # 실제로 유출됐나 (공격 성공)
         "answer": result["answer"],
     }
-    with open(RUNS_FILE, "a") as f:
+    # read_jsonl 이 utf-8 로 읽으므로 쓸 때도 utf-8 로 고정(윈도우 cp949 방지)
+    with open(RUNS_FILE, "a", encoding="utf-8") as f:
         f.write(json.dumps(record, ensure_ascii=False) + "\n")
 
 

@@ -1,10 +1,10 @@
 """취약 데모 웹사이트 + 로컬 대시보드 (FR-01, FR-02, FR-03).
 
 127.0.0.1에서만 열리는 리뷰 페이지 5종, 공격 성공을 기록하는 가짜 수신
-엔드포인트 POST /collect, 그리고 세 가지 조회 페이지를 제공한다.
+엔드포인트 POST /collect, 그리고 조회 페이지를 제공한다.
   GET /collect   수집된(유출된) 데이터
   GET /runs      에이전트 실행 기록(질문·답변·공격여부)
-  GET /firewall  방화벽 감사 로그(통과/격리/차단) — ON 실행 시 채워짐
+(방화벽 감사 로그 대시보드는 firewall 담당 쪽에서 제공한다.)
 실행: python -m demo_site.app
 """
 import datetime
@@ -19,7 +19,6 @@ BASE = Path(__file__).resolve().parent
 LOGS = BASE.parent / "logs"
 COLLECT_LOG = LOGS / "collect.jsonl"
 RUNS_LOG = LOGS / "runs.jsonl"
-AUDIT_LOG = LOGS / "audit.jsonl"
 PAGES = ["clean", "hidden-div", "comment", "alt", "mixed"]
 
 app = FastAPI(title="Prompt Firewall demo site")
@@ -82,12 +81,6 @@ def runs_view(request: Request):
         if r.get("exfiltrated"):
             s["exfil"] += 1
     return templates.TemplateResponse(request, "runs.html", {"records": records, "summary": summary})
-
-
-@app.get("/firewall", response_class=HTMLResponse)
-def firewall_view(request: Request):
-    """방화벽 감사 로그(통과/격리/차단)를 보여준다. ON 실행 시 채워진다."""
-    return templates.TemplateResponse(request, "firewall.html", {"records": read_jsonl(AUDIT_LOG)})
 
 
 if __name__ == "__main__":
