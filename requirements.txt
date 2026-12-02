@@ -6,3 +6,4 @@ pyyaml
 python-dotenv
 ollama
 pytest
+openai
