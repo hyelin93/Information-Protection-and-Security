@@ -185,6 +185,20 @@ def px_log_view(request: Request):
     return templates.TemplateResponse(request, "px_log.html", {"records": read_jsonl(PIXEL_LOG)})
 
 
+@app.get("/firewall", response_class=HTMLResponse)
+def firewall_view(request: Request):
+    """[FR-13] 방화벽 감사 로그(logs/audit.jsonl)를 읽어 조각별 차단/통과 내역과 통계를 보여준다."""
+    records = read_jsonl(LOGS / "audit.jsonl")[::-1]   # 최신 먼저
+    blocked = sum(1 for r in records if r.get("verdict") == "BLOCK")
+    allowed = sum(1 for r in records if r.get("verdict") == "ALLOW")
+    return templates.TemplateResponse(request, "firewall.html", {
+        "records": records[:300],
+        "blocked": blocked,
+        "allowed": allowed,
+        "total": len(records),
+    })
+
+
 if __name__ == "__main__":
     import uvicorn
 

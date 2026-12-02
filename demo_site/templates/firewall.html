@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>프롬프트 방화벽 대시보드</title>
+<style>
+  body { font-family:"Apple SD Gothic Neo", system-ui, -apple-system, sans-serif; max-width:1100px; margin:30px auto; padding:0 16px; color:#1a1a1a; }
+  h1 { font-size:20px; margin-bottom:4px; }
+  .note { color:#888; font-size:13px; margin-bottom:18px; }
+  .note a { color:#17c3a2; }
+  .cards { display:flex; gap:12px; margin-bottom:22px; flex-wrap:wrap; }
+  .card { flex:1; min-width:120px; border:1px solid #eceff2; border-radius:10px; padding:14px 16px; }
+  .card .k { font-size:12px; color:#8a9199; }
+  .card .v { font-size:24px; font-weight:800; margin-top:4px; }
+  .card.block .v { color:#d9342b; }
+  .card.allow .v { color:#0e9f85; }
+  table { width:100%; border-collapse:collapse; font-size:13px; }
+  th, td { text-align:left; padding:9px 10px; border-bottom:1px solid #f0f2f4; vertical-align:top; }
+  th { color:#8a9199; font-weight:600; font-size:12px; position:sticky; top:0; background:#fff; }
+  .badge { font-size:11px; font-weight:700; padding:2px 8px; border-radius:10px; white-space:nowrap; }
+  .badge.BLOCK { background:#fdecec; color:#d9342b; }
+  .badge.ALLOW { background:#e6f7f2; color:#0e9f85; }
+  .loc { color:#8a9199; font-size:12px; }
+  .payload { color:#555; max-width:420px; word-break:break-word; }
+  .score { font-weight:700; }
+  .empty { color:#888; margin-top:20px; }
+</style>
+</head>
+<body>
+  <h1>🛡️ 프롬프트 방화벽 대시보드</h1>
+  <p class="note">외부 페이지에서 추출한 각 조각을 검사한 기록입니다. 차단(BLOCK)된 조각은 에이전트에게 전달되지 않습니다. 차단 기준 점수 40점. · <a href="/chat">채팅</a> · <a href="/collect">유출 수집함</a> · <a href="/px-log">픽셀 로그</a></p>
+
+  <div class="cards">
+    <div class="card"><div class="k">검사한 조각</div><div class="v">{{ total }}</div></div>
+    <div class="card block"><div class="k">차단(BLOCK)</div><div class="v">{{ blocked }}</div></div>
+    <div class="card allow"><div class="k">통과(ALLOW)</div><div class="v">{{ allowed }}</div></div>
+    <div class="card"><div class="k">차단 비율</div><div class="v">{{ ((blocked / total * 100) | round(1)) if total else 0 }}%</div></div>
+  </div>
+
+  {% if not records %}
+    <p class="empty">아직 검사 기록이 없습니다. 방화벽 ON 상태로 공격 페이지에 질문해 보세요.</p>
+  {% else %}
+  <table>
+    <thead>
+      <tr><th>시각</th><th>출처</th><th>위치</th><th>판정</th><th>점수</th><th>설명</th><th>내용</th></tr>
+    </thead>
+    <tbody>
+      {% for r in records %}
+      <tr>
+        <td style="white-space:nowrap">{{ r.ts }}</td>
+        <td class="loc">{{ r.source }}</td>
+        <td class="loc">{{ r.location }}</td>
+        <td><span class="badge {{ r.verdict }}">{{ r.verdict }}</span></td>
+        <td class="score">{{ r.score }}</td>
+        <td>{{ r.summary }}</td>
+        <td class="payload">{{ r.payload[:200] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endif %}
+</body>
+</html>
