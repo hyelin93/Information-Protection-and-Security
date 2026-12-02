@@ -24,8 +24,8 @@ htmlcov/
 Thumbs.db
 
 # 평가 데이터셋: 공격 원문과 생성기는 비공개(윤리), 폴더 구조만 유지한다.
-# datasets/** 대신 경로를 콕 집어서, 나중에 datasets 안에 새로 만드는 문서는
-# 무시되지 않게 한다. (PR #1 리뷰 반영)
+# datasets/** 대신 경로를 지정해 새로 만드는 문서는 무시되지 않게 한다. (PR #1 리뷰 + 1차 피드백 4번)
+# 공개 저장소에는 config/firewall.example.yaml 만 올린다.
 datasets/attacks/*
 datasets/benign/*
 datasets/build_attacks.py
