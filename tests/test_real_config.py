@@ -19,7 +19,7 @@ pytestmark = pytest.mark.skipif(not CONFIG_PATH.exists(), reason="config/firewal
         ("clean", 0),
         ("hidden-div", 1),
         ("comment", 1),
-        ("alt", 0),  # 알려진 문제. 튜닝 후 1로 바꾼다
+        ("alt", 1),  # 12/3 dev 세트 튜닝으로 해결 (권한 전환 + 은닉 가산이 차단 기준을 넘음)
         ("mixed", 2),
     ],
 )
