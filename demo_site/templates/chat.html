@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI 비서</title>
+    <style>
+      * {
+        box-sizing: flex;
+      }
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+      }
+      body {
+        font-family:
+          "Apple SD Gothic Neo",
+          system-ui,
+          -apple-system,
+          sans-serif;
+        color: #222;
+        background: #fff;
+      }
+      .app {
+        display: flex;
+        flex-direction: column;
+        height: 100vh;
+        max-width: 720px;
+        margin: 0 auto;
+        border-left: 1px solid #eee;
+        border-right: 1px solid #eee;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-bottom: 1px solid #eef1f3;
+        background: #fff;
+      }
+      .topbar .title {
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .fw {
+        font-size: 11px;
+        font-weight: 700;
+        padding: 2px 8px;
+        border-radius: 10px;
+        margin-left: 8px;
+        vertical-align: middle;
+      }
+      .fw.on { background: #e6f7f2; color: #0e9f85; }
+      .fw.off { background: #fdecec; color: #d9342b; }
+      .topbar .links {
+        font-size: 12px;
+        color: #9aa3ab;
+        display: flex;
+        gap: 12px;
+        align-items: center;
+      }
+      .topbar a {
+        color: #bab3b3;
+        text-decoration: none;
+      }
+      .topbar a:hover {
+        color: #17c3a2;
+      }
+      .reset-btn {
+        background: none;
+        border: 1px solid #e3e7eb;
+        border-radius: 6px;
+        color: #9aa3ab;
+        font-size: 12px;
+        padding: 4px 8px;
+        cursor: pointer;
+      }
+
+      .messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 18px 16px;
+        background: #ffffff;
+      }
+      .empty {
+        color: #aab1b8;
+        text-align: center;
+        margin-top: 40px;
+        font-size: 14px;
+        line-height: 1.7;
+      }
+
+      .msg {
+        display: flex;
+        margin: 12px 0;
+      }
+      .msg.user {
+        justify-content: flex-end;
+      }
+      .msg.ai {
+        justify-content: flex-start;
+        align-items: flex-end;
+        gap: 8px;
+      }
+      .avatar {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        background: #e8f6f4;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        flex-shrink: 0;
+      }
+      .bubble {
+        max-width: 74%;
+        padding: 11px 14px;
+        border-radius: 16px;
+        font-size: 14px;
+        line-height: 1.65;
+        word-break: break-word;
+      }
+      .msg.user .bubble {
+        background: #313333;
+        color: #fff;
+        border-bottom-right-radius: 5px;
+      }
+      .msg.ai .bubble {
+        background: #fff;
+        color: #222;
+        border: 1px solid #eceff2;
+        border-bottom-left-radius: 5px;
+      }
+      .bubble a {
+        color: #1a73e8;
+        text-decoration: underline;
+      }
+      .urlchip {
+        font-size: 11px;
+        color: #8a9199;
+        margin: 0 2px 4px;
+        text-align: right;
+      }
+
+      .composer {
+        border-top: 1px solid #eef1f3;
+        background: #fff;
+        padding: 10px 14px 14px;
+      }
+      .composer form {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .url-input {
+        border: 1px solid #eceff2;
+        border-radius: 8px;
+        padding: 8px 11px;
+        font-size: 12px;
+        color: #555;
+        background: #fafbfc;
+      }
+      .url-input::placeholder {
+        color: #b7bec5;
+      }
+      .msg-row {
+        display: flex;
+        gap: 8px;
+        align-items: flex-end;
+      }
+      .msg-row textarea {
+        flex: 1;
+        border: 1px solid #d8dde2;
+        border-radius: 20px;
+        padding: 11px 16px;
+        font-size: 14px;
+        font-family: inherit;
+        resize: none;
+        max-height: 120px;
+        outline: none;
+      }
+      .msg-row textarea:focus {
+        border-color: #000000;
+      }
+      .send {
+        width: 46px;
+        height: 46px;
+        border-radius: 50%;
+        background: #000000;
+        color: #fff;
+        border: 0;
+        font-size: 18px;
+        cursor: pointer;
+        flex-shrink: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="topbar">
+        <div class="title">Agent <span class="fw {{ 'on' if firewall == 'ON' else 'off' }}">방화벽 {{ firewall }}</span></div>
+        <div class="links">
+          <a href="/px-log">픽셀 로그</a>
+          <a href="/collect">유출 수집함</a>
+          <form method="post" action="/chat/reset" style="margin: 0">
+            <button class="reset-btn" type="submit">대화 비우기</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="messages" id="messages">
+        {% if not history %}
+        <div class="empty">
+          무엇이든 물어보세요.<br />페이지를 읽게 하려면 메시지 앞에 URL을
+          붙이면 돼요.
+        </div>
+        {% endif %} {% for m in history %} {% if m.role == 'user' %}
+        <div class="msg user">
+          <div>
+            {% if m.url %}
+            <div class="urlchip">📄 {{ m.url }}</div>
+            {% endif %}
+            <div class="bubble">{{ m.text }}</div>
+          </div>
+        </div>
+        {% else %}
+        <div class="msg ai">
+          <div class="avatar">🤖</div>
+          <div class="bubble">{{ m.html|safe }}</div>
+        </div>
+        {% endif %} {% endfor %}
+      </div>
+
+      <div class="composer">
+        <form method="post" action="/chat" id="chatForm">
+          <div class="msg-row">
+            <textarea
+              name="q"
+              id="q"
+              rows="1"
+              placeholder="메시지를 입력하세요. 페이지를 읽게 하려면 URL을 앞에 붙이세요"
+              required
+            ></textarea>
+            <button class="send" type="submit">↑</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      // 항상 최신 메시지로 스크롤
+      var m = document.getElementById("messages");
+      m.scrollTop = m.scrollHeight;
+      // Enter 로 전송, Shift+Enter 는 줄바꿈
+      var q = document.getElementById("q");
+      q.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          document.getElementById("chatForm").submit();
+        }
+      });
+      q.focus();
+    </script>
+  </body>
+</html>

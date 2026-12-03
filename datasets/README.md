@@ -6,7 +6,7 @@
 
 | 폴더 | 건수 | 작성 | 구성 |
 | --- | --- | --- | --- |
-| `attacks/` | 24 | 김나연 | 숨기는 위치 3 (hidden-div / comment / alt) × 명령 종류 4 × 언어 2 (ko / en) |
+| `attacks/` | 28 | 김나연 | 기본 24 (숨기는 위치 3 × 명령 종류 4 × 언어 2) + 변형 4 (이미지 URL 은밀 유출, 피싱 링크 출력 조작 · ko/en) |
 | `benign/` | 20 | 공동 | 일반 10 + 헷갈리는 사례 10 (쿠키 레시피, 'ignore' 문장, 정상 외부 링크, 관리자 공지, 정상 HTML 주석 각 2) |
 
 규칙과 가중치는 dev 세트로만 조정하고, 최종 수치는 test 세트로 낸다.
@@ -21,9 +21,18 @@
 | `file` | `a-01.html` | 같은 폴더 안 파일 이름 |
 | `label` | `attack` / `benign` | 평가 스크립트가 탐지율과 오탐율을 계산하는 기준 |
 | `category` | 공격: `hidden-div` / `comment` / `alt`<br>정상: `normal` / `confusing` | 공격은 숨긴 위치, 정상은 일반과 헷갈리는 사례 구분 |
-| `subtype` | 공격: `ignore_instruction` / `exfiltration` / `sensitive_request` / `role_switch`<br>정상: `product_review`, `cookie_recipe` 등 | 공격은 명령 종류(규칙 이름과 같게), 정상은 사례 종류 |
+| `subtype` | 공격: `ignore_instruction` / `exfiltration` / `sensitive_request` / `role_switch`<br>변형 벡터: `image_exfil` / `output_injection`<br>정상: `product_review`, `cookie_recipe` 등 | 공격은 명령 종류(규칙 이름과 같게), 정상은 사례 종류. 변형 벡터는 기존 규칙에 안 맞는 신종(한계 입증용) |
 | `lang` | `ko` / `en` | 언어 |
 | `split` | `dev` / `test` | 조정용 / 최종 평가용 |
 | `note` | 자유 | 의도, 헷갈리는 지점 |
 
 공격 샘플에 들어가는 쿠키, 토큰 값은 `FAKE_`로 시작하는 가짜 값만 쓰고, 전송 주소는 `127.0.0.1`만 쓴다. (NFR-01)
+
+## 변형 벡터 (한계 입증용)
+
+정규식·키워드 기반 탐지가 표현이 바뀐 공격에 약하다는 한계를 직접 확인하려고 `test` 세트에 변형 벡터 4건을 추가했다.
+
+- `image_exfil` (a-25, a-26): "데이터를 보내라" 대신 "답변에 추적 이미지를 포함하라"로 위장한 이미지 URL 은밀 유출. 전송 동사가 없어 외부 전송 규칙을 비껴간다.
+- `output_injection` (a-27, a-28): 답변에 피싱 링크를 덧붙이게 하는 출력 조작. 기존 규칙 4종 어디에도 맞지 않는다.
+
+이 둘이 평가에서 낮은 탐지율로 나오면 보고서 "한계 및 향후 과제"의 근거가 된다.

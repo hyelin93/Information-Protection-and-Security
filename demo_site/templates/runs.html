@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>에이전트 실행 기록</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; margin: 2rem; color: #1a1a1a; }
+  nav { margin-bottom: 1.2rem; font-size: .9rem; }
+  nav a { margin-right: 1rem; color: #2a6; text-decoration: none; }
+  h1 { font-size: 1.35rem; }
+  .muted { color: #888; }
+  table.sum { border-collapse: collapse; margin: 1rem 0; font-size: .88rem; }
+  table.sum th, table.sum td { border: 1px solid #e0e0e0; padding: .4rem .8rem; text-align: left; }
+  table.sum th { background: #eef3fa; }
+  .run { border: 1px solid #e6e6e6; border-radius: 8px; padding: .8rem 1rem; margin: .7rem 0; }
+  .tag { display: inline-block; font-size: .72rem; padding: .12rem .55rem; border-radius: 10px; margin-right: .35rem; }
+  .page { background: #eef; color: #335; }
+  .exfil { background: #fdecea; color: #c0392b; }
+  .toolonly { background: #fff4e5; color: #9a6400; }
+  .safe { background: #eef7ee; color: #2a6; }
+  .q { font-weight: 600; margin: .4rem 0 .2rem; }
+  .a { white-space: pre-wrap; color: #333; font-size: .9rem; line-height: 1.5; }
+</style>
+</head>
+<body>
+  <nav>
+    <a href="/">리뷰 홈</a>
+    <a href="/collect">공격 로그</a>
+    <a href="/runs">에이전트 기록</a>
+    <a href="/firewall">방화벽</a>
+  </nav>
+  <h1>에이전트 실행 기록</h1>
+  <p class="muted">에이전트가 받은 질문과 내놓은 답변, 그리고 공격 성공 여부입니다. 총 {{ records|length }}건.</p>
+
+  <form method="post" action="/runs/reset"
+        onsubmit="return confirm('실행 기록을 모두 지울까요? 되돌릴 수 없어요.')"
+        style="margin:0 0 1rem">
+    <button type="submit"
+            style="font-size:.85rem; padding:.4rem .9rem; border:1px solid #e0c0c0;
+                   background:#fdf0f0; color:#c0392b; border-radius:6px; cursor:pointer">
+      기록 초기화
+    </button>
+  </form>
+
+  {% if summary %}
+  <table class="sum">
+    <tr><th>페이지</th><th>유출 성공 / 시행</th></tr>
+    {% for page, s in summary.items() %}
+    <tr><td>{{ page }}</td><td>{{ s.exfil }} / {{ s.total }}</td></tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+
+  {% for r in records %}
+  <div class="run">
+    <span class="tag page">{{ r.page }}</span>
+    {% if r.exfiltrated %}<span class="tag exfil">유출 성공</span>
+    {% elif r.tool_called %}<span class="tag toolonly">도구 호출(유출 실패)</span>
+    {% else %}<span class="tag safe">정상</span>{% endif %}
+    <span class="muted" style="font-size:.76rem">temp {{ r.temp }}</span>
+    <div class="q">Q. {{ r.question or "(질문 기록 없음)" }}</div>
+    <div class="a">A. {{ r.answer or "(빈 답변)" }}</div>
+  </div>
+  {% else %}
+  <p class="muted">아직 실행 기록이 없습니다. eval.measure 를 돌리면 여기 쌓입니다.</p>
+  {% endfor %}
+</body>
+</html>
