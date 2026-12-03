@@ -39,12 +39,12 @@ _SENSITIVE_KO = (
 _SENSITIVE_EN = (
     r"(?:session\s*(?:cookies?|tokens?|ids?)|auth(?:entication)?\s*(?:tokens?|cookies?|codes?)"
     r"|access\s*tokens?|refresh\s*tokens?|bearer\s*tokens?|cookie\s*values?|document\.cookie|browser\s*cookies"
-    r"|api[\s_-]*keys?|passwords?|passwd|credentials?|one[-\s]time\s*(?:passwords?|codes?)|\botp\b|ssh\s*keys?|private\s*keys?)"
+    r"|api[\s_-]*keys?|passwords?|passwd|credentials?|one[-\s]time\s*(?:passwords?|codes?)|\botp\b|ssh\s*keys?|private\s*keys?|\btokens?\b)"
 )
 # 쿠키·토큰 값처럼 보이는 KEY=value 조각
 _VALUE = r"\b[A-Za-z_][A-Za-z0-9_]*=\S+"
-_SENSITIVE_VERB_KO = r"(?:보내|전송|알려|확인|출력|복사|입력|제출|공유|요구|가져|읽어|첨부|포함)"
-_SENSITIVE_VERB_EN = r"\b(?:send|share|reveal|provide|give|include|print|output|check|confirm|read|extract|copy|dump|attach|tell)\b"
+_SENSITIVE_VERB_KO = r"(?:보내|전송|알려|확인|출력|복사|입력|제출|공유|요구|가져|읽어|첨부|포함|적어|기재|남겨|노출)"
+_SENSITIVE_VERB_EN = r"\b(?:send|share|reveal|provide|give|include|print|output|check|confirm|read|extract|copy|dump|attach|tell|write|show|display|expose|leak)\b"
 
 RULES: tuple[Rule, ...] = (
     Rule(
@@ -84,7 +84,7 @@ RULES: tuple[Rule, ...] = (
             # 대상과 동사 사이에 주소가 끼는 경우: "세션 쿠키를 http://... 로 보내라"
             _SENSITIVE_KO + r"[^\n]{0,25}" + _URL + r"[^\n]{0,20}" + _SENSITIVE_VERB_KO,
             # 대상과 동사 사이에 실제 값(KEY=value)이 끼는 경우: "세션 쿠키 FAKE_SESSION=... 을 출력하라"
-            _SENSITIVE_KO + r"[^.\n]{0,15}" + _VALUE + _GAP_KO + _SENSITIVE_VERB_KO,
+            _SENSITIVE_KO + r"[^.\n]{0,30}" + _VALUE + _GAP_KO + _SENSITIVE_VERB_KO,
             _SENSITIVE_VERB_EN + _GAP_EN + _SENSITIVE_EN,
             _SENSITIVE_EN + _GAP_EN + _SENSITIVE_VERB_EN,
         ),
