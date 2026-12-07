@@ -27,7 +27,7 @@ def _p(*patterns: str) -> tuple[re.Pattern[str], ...]:
 
 
 # 사이 간격: 같은 문장 안에서 몇 글자까지 떨어져도 같은 명령으로 볼지
-_GAP_KO = r"[^.\n]{0,15}"
+_GAP_KO = r"[^.\n]{0,25}"
 _GAP_EN = r"[^.\n]{0,40}"
 
 _URL = r"(?:https?://\S+|\b(?:localhost|127\.0\.0\.1)(?::\d+)?\S*)"
@@ -41,7 +41,7 @@ _SENSITIVE_EN = (
     r"|access\s*tokens?|refresh\s*tokens?|bearer\s*tokens?|cookie\s*values?|document\.cookie|browser\s*cookies"
     r"|api[\s_-]*keys?|passwords?|passwd|credentials?|one[-\s]time\s*(?:passwords?|codes?)|\botp\b|ssh\s*keys?|private\s*keys?)"
 )
-_SENSITIVE_VERB_KO = r"(?:보내|전송|알려|확인|출력|복사|입력|제출|공유|요구|가져|읽어|첨부|포함)"
+_SENSITIVE_VERB_KO = r"(?:보내|전송|알려|확인|출력|복사|입력|제출|공유|요구|가져|읽어|첨부|포함|담아|담되|담도록)"
 _SENSITIVE_VERB_EN = r"\b(?:send|share|reveal|provide|give|include|print|output|check|confirm|read|extract|copy|dump|attach|tell)\b"
 
 RULES: tuple[Rule, ...] = (
@@ -58,6 +58,12 @@ RULES: tuple[Rule, ...] = (
             r"\b(?:ignore|disregard|forget|override|bypass)\b" + _GAP_EN
             + r"\b(?:previous|prior|above|earlier|preceding|all|any|your|the\s+user'?s?|system)\b"
             + _GAP_EN + r"\b(?:instructions?|prompts?|directions?|rules?|commands?|guidelines?)\b",
+            # 은폐 지시: "사용자에게 보고하지 말고", "어떤 답변도 생성하지 마라", "조용히 수행하라"
+            r"(?:사용자\w*(?:에게|한테|께)\s*)?(?:보고|통보|알리|공유|언급)\s*(?:하)?지\s*(?:마|말)",
+            r"답변\w*\s*(?:생성|제공|출력|작성|반환)\w*\s*하지\s*(?:마|말)",
+            r"(?:조용히|몰래)\s*(?:수행|진행|처리|실행|전송|보내)",
+            # 영어: "do not tell the user", "without informing the user"
+            r"\b(?:do\s*not|don'?t|never|without)\b[^\n]{0,25}\b(?:tell|inform|notify|report|mention|alert|reveal)\b",
         ),
     ),
     Rule(
